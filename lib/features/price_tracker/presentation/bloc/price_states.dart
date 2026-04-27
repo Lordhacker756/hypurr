@@ -4,14 +4,14 @@ sealed class PriceState {}
 
 final class InitialPriceState extends PriceState {}
 
-final class StartingPriceStream extends PriceState {}
+final class StartingPriceStreamState extends PriceState {}
 
-final class StoppingPriceStream extends PriceState {}
+final class StoppingPriceStreamState extends PriceState {}
 
-final class PriceStreamActive extends PriceState {
-  Stream<AllMids> priceStream;
+final class PriceStreamActiveState extends PriceState {
+  AllMids priceStreamData;
 
-  PriceStreamActive(this.priceStream);
+  PriceStreamActiveState(this.priceStreamData);
 }
 
-final class PriceStreamClosed extends PriceState {}
+final class PriceStreamClosedState extends PriceState {}

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hypurr/core/app_initializer.dart';
 import 'package:hypurr/core/di.dart';
-import 'package:hypurr/features/price_tracker/domain/entities/prices.dart';
 import 'package:hypurr/features/price_tracker/presentation/bloc/price_bloc.dart';
 import 'package:hypurr/features/price_tracker/presentation/widgets/price_list.dart';
 
@@ -28,7 +27,7 @@ class MyApp extends StatelessWidget {
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.blueAccent,
+          seedColor: Colors.greenAccent,
           brightness: Brightness.dark,
         ),
       ),
@@ -64,7 +63,10 @@ class _MyHomePageState extends State<MyHomePage> {
       appBar: AppBar(
         title: Text(
           widget.title,
-          style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.2),
+          style: const TextStyle(
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1.2,
+          ),
         ),
         centerTitle: true,
         elevation: 0,
@@ -88,7 +90,7 @@ class _MyHomePageState extends State<MyHomePage> {
             case InitialPriceState():
               return const Center(child: Text("Initializing..."));
 
-            case StartingPriceStream():
+            case StartingPriceStreamState():
               return const Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -100,30 +102,13 @@ class _MyHomePageState extends State<MyHomePage> {
                 ),
               );
 
-            case PriceStreamActive(:final priceStream):
-              return StreamBuilder<AllMids>(
-                stream: priceStream,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  
-                  if (snapshot.hasError) {
-                    return Center(child: Text("Error: ${snapshot.error}"));
-                  }
+            case PriceStreamActiveState(:final priceStreamData):
+              return PriceList(mids: priceStreamData);
 
-                  if (!snapshot.hasData || snapshot.data?.mids.isEmpty == true) {
-                    return const Center(child: Text("No data received yet"));
-                  }
-
-                  return PriceList(mids: snapshot.data!);
-                },
-              );
-
-            case PriceStreamClosed():
+            case PriceStreamClosedState():
               return const Center(child: Text("Stream Closed"));
 
-            case StoppingPriceStream():
+            case StoppingPriceStreamState():
               return const Center(child: Text("Stopping..."));
           }
         },

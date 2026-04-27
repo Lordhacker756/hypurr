@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hypurr/core/use_case.dart';
 import 'package:hypurr/features/price_tracker/domain/entities/prices.dart';
@@ -13,7 +14,7 @@ final class PriceBloc extends Bloc<PriceEvent, PriceState> {
   // final UnsubscribeToStream _unsubscribeToPriceStream = UnsubscribeToStream();
 
   PriceBloc(this._subscribeToPriceStream) : super(InitialPriceState()) {
-    on<SubscribeToPriceStream>(_onSubscribe);
+    on<SubscribeToPriceStream>(_onSubscribe, transformer: restartable());
     on<UnsubscribeToPriceStream>(_onUnsubscribe);
   }
 
@@ -21,17 +22,22 @@ final class PriceBloc extends Bloc<PriceEvent, PriceState> {
     SubscribeToPriceStream event,
     Emitter<PriceState> emit,
   ) async {
-    emit(StartingPriceStream());
+    emit(StartingPriceStreamState());
 
     final result = _subscribeToPriceStream.call(NoParams());
 
-    result.fold(
-      (err) {
+    await result.fold(
+      (err) async {
         log("Error subscribing to stream: $err");
       },
-      (res) {
-        emit(PriceStreamActive(res));
-        log("Stream subscribed $res");
+      (stream) async {
+        // Listen to the stream
+        await emit.forEach<AllMids>(
+          stream,
+          onData: (data) {
+            return PriceStreamActiveState(data);
+          },
+        );
       },
     );
   }
@@ -40,8 +46,8 @@ final class PriceBloc extends Bloc<PriceEvent, PriceState> {
     UnsubscribeToPriceStream event,
     Emitter<PriceState> emit,
   ) async {
-    emit(StoppingPriceStream());
+    emit(StoppingPriceStreamState());
 
-    emit(PriceStreamClosed());
+    emit(PriceStreamClosedState());
   }
 }
